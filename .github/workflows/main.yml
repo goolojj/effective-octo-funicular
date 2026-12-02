@@ -28,14 +28,21 @@ jobs:
 
           GRADLEW_PATH=$(find . -name "gradlew" -print -quit)
           if [ -z "$GRADLEW_PATH" ]; then
-            echo "ERROR: Repo mein gradlew ya project zip file nahi mili! Current files:"
+            echo "ERROR: gradlew nahi mili!"
             ls -la
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$GRADLEW_PATH")
-          echo "Project folder mila: $PROJECT_DIR"
           cd "$PROJECT_DIR"
+
+          if [ ! -f "debug.keystore" ]; then
+            keytool -genkey -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
           ./gradlew assembleDebug
